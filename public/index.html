@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AVISAI</title>
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+
+  <h2>Cadastrar Item</h2>
+  <button onclick="toggleDark()">🌙 Alternar Modo</button>
+
+<form id="formItem">
+  <input type="text" id="nome" placeholder="Nome do produto" required />
+  <input type="date" id="validade" required />
+  <input type="number" id="dias" placeholder="Dias antes de remover" required />
+  <button type="submit">Salvar</button>
+</form>
+
+<h2>Itens cadastrados</h2>
+<h2 id="contador"></h2>
+<div>
+  <button onclick="definirFiltro('todos')">Todos</button>
+  <button onclick="definirFiltro('vencido')">Vencidos</button>
+  <button onclick="definirFiltro('alerta')">Alerta</button>
+  <button onclick="definirFiltro('normal')">Normal</button>
+</div>
+<div id="listaItens" class="container"></div>
+
+<script src="script.js"></script> 
+</body>
+</html>
