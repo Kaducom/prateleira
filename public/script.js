@@ -1,3 +1,5 @@
+const API = window.location.origin;
+
 let filtroAtual = "todos";
 
 const form = document.getElementById("formItem");
@@ -24,9 +26,50 @@ function definirFiltro(filtro) {
   carregarItens();
 }
 
+// 🚨 VERIFICAR ALERTAS AO ABRIR O SITE
+async function verificarAlertas() {
+  try {
+    const resposta = await fetch(`${API}/api/alertas`);
+    const itens = await resposta.json();
+
+    let vencidos = 0;
+    let alerta = 0;
+
+    itens.forEach(item => {
+
+      const status = item.status.trim().toLowerCase();
+
+      if (status === "vencido") vencidos++;
+      if (status === "alerta") alerta++;
+
+    });
+
+    if (vencidos > 0 || alerta > 0) {
+
+      let mensagem = "🚨 ATENÇÃO NA PRATELEIRA\n\n";
+
+      if (vencidos > 0) {
+        mensagem += `❌ ${vencidos} produto(s) VENCIDO(S)\n`;
+      }
+
+      if (alerta > 0) {
+        mensagem += `⚠️ ${alerta} produto(s) perto do vencimento\n`;
+      }
+
+      mensagem += "\nVerifique imediatamente.";
+
+      mostrarNotificacao(mensagem);
+    }
+
+  } catch (erro) {
+    console.error("Erro ao verificar alertas:", erro);
+  }
+}
+
+
 async function carregarItens() {
   try {
-    const resposta = await fetch("/api/alertas");
+    const resposta = await fetch(`${API}/api/alertas`);
     const itens = await resposta.json();
 
     // 🔥 NORMALIZA STATUS
@@ -55,6 +98,26 @@ async function carregarItens() {
       ⚠️ Alerta: ${alerta} |
       ✅ Normal: ${normal}
     `;
+
+        // ===== PAINEL DE ALERTA =====
+
+const painel = document.getElementById("painelAlertas");
+
+if (vencidos > 0 || alerta > 0) {
+  painel.innerHTML = `
+    <div class="alerta-box">
+      <h3>🚨 Atenção na prateleira</h3>
+      <p>❌ ${vencidos} produtos vencidos</p>
+      <p>⚠️ ${alerta} perto do vencimento</p>
+    </div>
+  `;
+} else {
+  painel.innerHTML = `
+    <div class="ok-box">
+      ✅ Nenhum produto em alerta
+    </div>
+  `;
+}
 
     // 🔥 FILTRO
     let itensFiltrados = itens;
@@ -95,6 +158,8 @@ async function carregarItens() {
         .join("/");
 
       card.innerHTML = `
+          ${item.imagem ? `<img src="/uploads/${item.imagem}" class="fotoProduto">` : ""}
+
         <h3>${item.nome}</h3>
         <p><strong>Validade:</strong> ${dataFormatada}</p>
         <p>${mensagemStatus}</p>
@@ -124,15 +189,22 @@ form.addEventListener("submit", async (e) => {
   const validade = document.getElementById("validade").value;
   const diasAntesRemover = document.getElementById("dias").value;
 
-  await fetch("/api/itens", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      nome,
-      validade,
-      diasAntesRemover
-    })
-  });
+  const imagem = document.getElementById("imagem").files[0];
+
+const formData = new FormData();
+
+formData.append("nome", nome);
+formData.append("validade", validade);
+formData.append("diasAntesRemover", diasAntesRemover);
+
+if(imagem){
+  formData.append("imagem", imagem);
+}
+
+await fetch(`${API}/api/itens`, {
+  method: "POST",
+  body: formData
+});
 
   form.reset();
   carregarItens();
@@ -142,7 +214,7 @@ form.addEventListener("submit", async (e) => {
 function removerProduto(id) {
   if (!confirm("Tem certeza que deseja remover?")) return;
 
-  fetch(`/api/itens/${id}`, {
+  fetch(`${API}/api/itens/${id}`, {
     method: "DELETE"
   })
   .then(() => carregarItens())
@@ -164,7 +236,7 @@ function editarItem(id, nomeAtual, validadeAtual, diasAtual) {
   const novoDias = prompt("Dias antes de remover:", diasAtual);
   if (!novoDias) return;
 
-  fetch(`/api/itens/${id}`, {
+  fetch(`${API}/api/itens/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -177,5 +249,86 @@ function editarItem(id, nomeAtual, validadeAtual, diasAtual) {
   .catch(err => console.error("Erro ao editar:", err));
 }
 
-// 🔥 INICIAR
-carregarItens();
+document.addEventListener("DOMContentLoaded", () => {
+
+  console.log("🚀 AVISAI carregado!");
+
+  carregarItens();
+  verificarAlertas();
+
+});
+
+function mostrarNotificacao(texto){
+
+  const box = document.getElementById("notificacao");
+
+  box.innerText = texto;
+
+  box.classList.add("mostrar");
+
+  setTimeout(() => {
+    box.classList.remove("mostrar");
+  }, 5000);
+}
+
+const modal = document.getElementById("modal")
+const btnAdd = document.getElementById("btnAdd")
+
+btnAdd.onclick = () => {
+
+modal.style.display = "flex"
+
+}
+
+function fecharModal(){
+
+modal.style.display = "none"
+
+}
+
+/* PRE VENCIMENTO */
+
+const checkPre = document.getElementById("preVencimento")
+const campoPre = document.getElementById("campoPre")
+
+checkPre.addEventListener("change", () => {
+
+campoPre.style.display = checkPre.checked ? "block" : "none"
+
+})
+
+/* SALVAR  MODAL */
+
+document.getElementById("formProduto").addEventListener("submit", async function(e){
+  e.preventDefault();
+
+  const nome = document.getElementById("nome").value;
+  const validade = document.getElementById("validade").value;
+  const diasAntesRemover = document.getElementById("dias").value;
+
+  const preVencimentoAtivo = document.getElementById("checkPre").checked;
+  const diasPre = document.getElementById("diasPre").value;
+
+  const imagem = document.getElementById("imagem").files[0];
+
+  const formData = new FormData();
+
+  formData.append("nome", nome);
+  formData.append("validade", validade);
+  formData.append("diasAntesRemover", diasAntesRemover);
+  formData.append("preVencimentoAtivo", preVencimentoAtivo);
+  formData.append("diasPre", diasPre);
+
+  if(imagem){
+    formData.append("imagem", imagem);
+  }
+
+  await fetch("/api/itens",{
+    method:"POST",
+    body:formData
+  });
+
+  fecharModal();
+  carregarItens();
+});
+

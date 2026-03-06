@@ -13,6 +13,9 @@ const itemSchema = new mongoose.Schema({
     type: Number,
     required: true
   },
+  imagem: {
+  type: String
+},
   criadoEm: {
     type: Date,
     default: Date.now

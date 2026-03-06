@@ -2,6 +2,7 @@
 <html>
 <head>
   <title>AVISAI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
@@ -9,15 +10,19 @@
   <h2>Cadastrar Item</h2>
   <button onclick="toggleDark()">🌙 Alternar Modo</button>
 
-<form id="formItem">
+<form id="formItem" enctype="multipart/form-data">
   <input type="text" id="nome" placeholder="Nome do produto" required />
   <input type="date" id="validade" required />
   <input type="number" id="dias" placeholder="Dias antes de remover" required />
+  <input type="file" id="imagem" accept="image/*" />
+
   <button type="submit">Salvar</button>
 </form>
 
 <h2>Itens cadastrados</h2>
 <h2 id="contador"></h2>
+<div id="painelAlertas"></div>
+<div id="notificacao"></div>
 <div>
   <button onclick="definirFiltro('todos')">Todos</button>
   <button onclick="definirFiltro('vencido')">Vencidos</button>
@@ -26,6 +31,46 @@
 </div>
 <div id="listaItens" class="container"></div>
 
-<script src="script.js"></script> 
+<!-- BOTÃO FLUTUANTE -->
+<button id="btnAdd" class="fab">+</button>
+
+<!-- MODAL -->
+<div id="modal" class="modal">
+  <form id="formProduto" class="modal-content">
+
+    <h2>Novo Produto</h2>
+
+    <input type="text" id="modalNome" placeholder="Nome do produto">
+
+    <input type="date" id="modalValidade">
+
+    <input type="number" id="modalDias" placeholder="Dias antes de remover">
+
+    <label>
+      <input type="checkbox" id="preVencimento">
+      Possui pré-vencimento
+    </label>
+
+    <div id="campoPre" style="display:none;">
+      <input type="date" id="dataPre">
+    </div>
+
+    <input type="file" id="modalFoto">
+
+    <div class="modal-botoes">
+      <button onclick="fecharModal()">Cancelar</button>
+      <button type="submit">Salvar</button>
+    </div>
+
+  </form>
+</div>
+<script src="/script.js" defer></script>
+<footer class="rodape">
+
+<button onclick="toggleDark()" class="btn-tema">
+🌙 Alternar tema
+</button>
+
+</footer>
 </body>
 </html>

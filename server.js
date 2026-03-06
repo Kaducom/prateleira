@@ -6,14 +6,24 @@ dns.setServers(["8.8.8.8"]);
 require("dotenv").config();
 
 const express = require("express");
+const multer = require("multer");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const Item = require("./models/item");
 
 const app = express();
+const storage = multer.diskStorage({
+  destination: "uploads/",
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + "-" + file.originalname);
+  }
+});
+
+const upload = multer({ storage });
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true }));
 app.use("/uploads", express.static("uploads"));
 app.use(express.static("public"));
 
@@ -27,23 +37,34 @@ app.get("/", (req, res) => {
 });
 
 // 📦 Criar item
-app.post("/api/itens", async (req, res) => {
+app.post("/api/itens", upload.single("imagem"), async (req, res) => {
   try {
-    const novoItem = new Item(req.body);
-    const itemSalvo = await novoItem.save();
-    res.status(201).json(itemSalvo);
-  } catch (error) {
-    res.status(400).json({ erro: error.message });
+
+    const imagem = req.file ? req.file.filename : null;
+
+    const novoItem = new Item({
+      nome: req.body.nome,
+      validade: req.body.validade,
+      diasAntesRemover: req.body.diasAntesRemover,
+      imagem: imagem
+    });
+
+    const salvo = await novoItem.save();
+
+    res.status(201).json(salvo);
+
+  } catch (erro) {
+    res.status(500).json({ erro: erro.message });
   }
 });
 
 // 📋 Listar itens
 app.get("/api/alertas", async (req, res) => {
   try {
-    const hoje = new Date();
     const itens = await Item.find();
 
     const itensComStatus = itens.map(item => {
+
       const validade = new Date(item.validade);
 
 const hojeSemHora = new Date();
