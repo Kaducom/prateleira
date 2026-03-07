@@ -459,6 +459,8 @@ let deferredPrompt;
 const btnInstalar = document.getElementById("btnInstalar");
 
 window.addEventListener("beforeinstallprompt", (e) => {
+  
+  console.log("Evento de instalação capturado 📲");
 
   e.preventDefault();
 
@@ -476,14 +478,17 @@ btnInstalar.addEventListener("click", async () => {
 
   const { outcome } = await deferredPrompt.userChoice;
 
-  if (outcome === "accepted") {
-    console.log("Usuário instalou o app 📲");
-  } else {
-    console.log("Usuário cancelou instalação");
-  }
-
   deferredPrompt = null;
 
-  btnInstalar.style.display = "none";
+});
+
+window.addEventListener("appinstalled", () => {
+
+  console.log("AVISAI instalado 🎉");
+
+  const btnInstalar = document.getElementById("btnInstalar");
+  if (btnInstalar) {
+    btnInstalar.style.display = "none";
+  }
 
 });

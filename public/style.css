@@ -605,4 +605,5 @@ font-size:14px;
   border-radius: 8px;
   font-weight: bold;
   cursor: pointer;
+  z-index: 9999;
 }

@@ -28,8 +28,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/uploads", express.static("uploads"));
 app.use(express.static(path.join(__dirname, "public")))
 
-app.get("/api", (req, res) => {
-  res.json({ status: "API funcionando 🚀" });
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
 console.log("URI:", process.env.MONGO_URI);
