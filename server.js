@@ -6,6 +6,7 @@ dns.setServers(["8.8.8.8"]);
 require("dotenv").config();
 
 const express = require("express");
+const path = require("path")
 const multer = require("multer");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -25,7 +26,7 @@ app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use("/uploads", express.static("uploads"));
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "public")))
 
 app.get("/api", (req, res) => {
   res.json({ status: "API funcionando 🚀" });

@@ -446,10 +446,44 @@ card.style.display = nome.includes(texto) ? "block" : "none";
 
 }
 
-if("serviceWorker" in navigator){
+if ("serviceWorker" in navigator) {
 
-navigator.serviceWorker.register("/sw.js")
-.then(() => console.log("AVISAI pronto para instalar 📱"))
-.catch(err => console.log("Erro SW", err));
+  navigator.serviceWorker.register("/sw.js")
+    .then(() => console.log("Service Worker registrado"))
+    .catch(err => console.log(err));
 
 }
+
+let deferredPrompt;
+
+const btnInstalar = document.getElementById("btnInstalar");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+
+  e.preventDefault();
+
+  deferredPrompt = e;
+
+  btnInstalar.style.display = "block";
+
+});
+
+btnInstalar.addEventListener("click", async () => {
+
+  if (!deferredPrompt) return;
+
+  deferredPrompt.prompt();
+
+  const { outcome } = await deferredPrompt.userChoice;
+
+  if (outcome === "accepted") {
+    console.log("Usuário instalou o app 📲");
+  } else {
+    console.log("Usuário cancelou instalação");
+  }
+
+  deferredPrompt = null;
+
+  btnInstalar.style.display = "none";
+
+});
