@@ -297,27 +297,22 @@ campoPre.style.display = checkPre.checked ? "block" : "none"
 
 })
 
-/* SALVAR  MODAL */
+/* SALVAR MODAL */
 
 document.getElementById("formProduto").addEventListener("submit", async function(e){
   e.preventDefault();
 
-  const nome = document.getElementById("nome").value;
-  const validade = document.getElementById("validade").value;
-  const diasAntesRemover = document.getElementById("dias").value;
+  const nome = document.getElementById("modalNome").value;
+  const validade = document.getElementById("modalValidade").value;
+  const diasAntesRemover = document.getElementById("modalDias").value;
 
-  const preVencimentoAtivo = document.getElementById("checkPre").checked;
-  const diasPre = document.getElementById("diasPre").value;
-
-  const imagem = document.getElementById("imagem").files[0];
+  const imagem = document.getElementById("modalFoto").files[0];
 
   const formData = new FormData();
 
   formData.append("nome", nome);
   formData.append("validade", validade);
   formData.append("diasAntesRemover", diasAntesRemover);
-  formData.append("preVencimentoAtivo", preVencimentoAtivo);
-  formData.append("diasPre", diasPre);
 
   if(imagem){
     formData.append("imagem", imagem);
