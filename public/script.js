@@ -78,7 +78,18 @@ async function carregarItens() {
     });
 
     // 🔥 ORDENA POR DATA
-    itens.sort((a, b) => new Date(a.validade) - new Date(b.validade));
+    itens.sort((a, b) => {
+
+const prioridade = {
+  vencido: 0,
+  alerta: 1,
+  normal: 2
+};
+
+return prioridade[a.status] - prioridade[b.status] ||
+       new Date(a.validade) - new Date(b.validade);
+
+});
 
     // 🔥 CONTADORES
     let total = itens.length;
@@ -92,12 +103,10 @@ async function carregarItens() {
       else normal++;
     });
 
-    contador.innerHTML = `
-      📦 Total: ${total} |
-      ❌ Vencidos: ${vencidos} |
-      ⚠️ Alerta: ${alerta} |
-      ✅ Normal: ${normal}
-    `;
+   document.getElementById("totalItens").innerText = total;
+document.getElementById("totalVencidos").innerText = vencidos;
+document.getElementById("totalAlertas").innerText = alerta;
+document.getElementById("totalNormal").innerText = normal;
 
         // ===== PAINEL DE ALERTA =====
 
@@ -129,8 +138,14 @@ if (vencidos > 0 || alerta > 0) {
 
     // 🔥 CRIA CARDS
     itensFiltrados.forEach(item => {
-      const card = document.createElement("div");
-      card.classList.add("card", item.status);
+  const card = document.createElement("div");
+  card.classList.add("card", item.status);
+
+  card.onclick = () => {
+    console.log("CARD CLICADO", item.nome);
+  };
+
+      card.onclick = () => abrirModalEditar(item);
 
       let mensagemStatus = "";
 
@@ -157,21 +172,33 @@ if (vencidos > 0 || alerta > 0) {
         .reverse()
         .join("/");
 
-      card.innerHTML = `
-          ${item.imagem ? `<img src="/uploads/${item.imagem}" class="fotoProduto">` : ""}
+  card.innerHTML = `
 
-        <h3>${item.nome}</h3>
-        <p><strong>Validade:</strong> ${dataFormatada}</p>
-        <p>${mensagemStatus}</p>
+${item.imagem ? `<img src="/uploads/${item.imagem}" class="fotoProduto">` : ""}
 
-        <button onclick="editarItem('${item._id}', '${item.nome}', '${item.validade}', '${item.diasAntesRemover}')">
-          ✏️ Editar
-        </button>
+<div class="card-info">
 
-        <button onclick="removerProduto('${item._id}')">
-          🗑 Remover
-        </button>
-      `;
+<div class="card-top">
+
+<h3>${item.nome}</h3>
+
+<span class="badge ${item.status}">
+${item.status.toUpperCase()}
+</span>
+
+</div>
+
+<p class="validade">Validade: ${dataFormatada}</p>
+
+<p class="status-msg">${mensagemStatus}</p>
+
+<div class="barra">
+<div class="barra-progresso ${item.status}" style="width:${Math.min((item.diasRestantes/10)*100,100)}%"></div>
+</div>
+
+</div>
+
+`;
 
       lista.appendChild(card);
     });
@@ -182,7 +209,9 @@ if (vencidos > 0 || alerta > 0) {
 }
 
 // 🔥 ADICIONAR ITEM
+if (form) {
 form.addEventListener("submit", async (e) => {
+ 
   e.preventDefault();
 
   const nome = document.getElementById("nome").value;
@@ -208,7 +237,8 @@ await fetch(`${API}/api/itens`, {
 
   form.reset();
   carregarItens();
-});
+ });
+}
 
 // 🔥 REMOVER ITEM
 function removerProduto(id) {
@@ -254,7 +284,6 @@ document.addEventListener("DOMContentLoaded", () => {
   console.log("🚀 AVISAI carregado!");
 
   carregarItens();
-  verificarAlertas();
 
 });
 
@@ -276,6 +305,15 @@ const btnAdd = document.getElementById("btnAdd")
 
 btnAdd.onclick = () => {
 
+document.getElementById("modalTitulo").innerText = "Novo Produto"
+
+document.getElementById("modalNome").value = ""
+document.getElementById("modalValidade").value = ""
+document.getElementById("modalDias").value = ""
+document.getElementById("modalFoto").value = ""
+
+modal.dataset.id = ""
+
 modal.style.display = "flex"
 
 }
@@ -291,11 +329,15 @@ modal.style.display = "none"
 const checkPre = document.getElementById("preVencimento")
 const campoPre = document.getElementById("campoPre")
 
+if(checkPre){
+
 checkPre.addEventListener("change", () => {
 
 campoPre.style.display = checkPre.checked ? "block" : "none"
 
 })
+
+}
 
 /* SALVAR MODAL */
 
@@ -306,7 +348,13 @@ document.getElementById("formProduto").addEventListener("submit", async function
   const validade = document.getElementById("modalValidade").value;
   const diasAntesRemover = document.getElementById("modalDias").value;
 
+  if(!nome || !validade || !diasAntesRemover){
+    alert("⚠️ Preencha todos os campos obrigatórios");
+    return;
+  }
+
   const imagem = document.getElementById("modalFoto").files[0];
+  const id = modal.dataset.id;
 
   const formData = new FormData();
 
@@ -318,12 +366,90 @@ document.getElementById("formProduto").addEventListener("submit", async function
     formData.append("imagem", imagem);
   }
 
-  await fetch("/api/itens",{
-    method:"POST",
-    body:formData
-  });
+  if(id){
 
+    function abrirModalEditar(item){
+
+document.getElementById("modalTitulo").innerText = "Editar Produto";
+
+document.getElementById("modalNome").value = item.nome;
+document.getElementById("modalValidade").value = item.validade.split("T")[0];
+document.getElementById("modalDias").value = item.diasAntesRemover;
+
+modal.dataset.id = item._id;
+
+modal.style.display = "flex";
+
+}
+
+    // ✏️ EDITAR PRODUTO
+    await fetch(`/api/itens/${id}`,{
+      method:"PUT",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({
+        nome,
+        validade,
+        diasAntesRemover:Number(diasAntesRemover)
+      })
+    });
+
+  }else{
+
+    // ➕ NOVO PRODUTO
+    await fetch("/api/itens",{
+      method:"POST",
+      body:formData
+    });
+
+  }
+
+  modal.dataset.id = "";
   fecharModal();
   carregarItens();
 });
 
+function abrirModalEditar(item){
+
+  const modal = document.getElementById("modal");
+
+  document.getElementById("modalTitulo").innerText = "Editar Produto";
+
+  document.getElementById("modalNome").value = item.nome;
+  document.getElementById("modalValidade").value = item.validade.split("T")[0];
+  document.getElementById("modalDias").value = item.diasAntesRemover;
+
+  modal.dataset.id = item._id;
+
+  modal.style.display = "flex";
+
+}
+
+const campoBusca = document.getElementById("buscarProduto");
+
+if(campoBusca){
+
+campoBusca.addEventListener("input", () => {
+
+const texto = campoBusca.value.toLowerCase();
+
+const cards = document.querySelectorAll(".card");
+
+cards.forEach(card => {
+
+const nome = card.querySelector("h3").innerText.toLowerCase();
+
+card.style.display = nome.includes(texto) ? "block" : "none";
+
+});
+
+});
+
+}
+
+if("serviceWorker" in navigator){
+
+navigator.serviceWorker.register("/sw.js")
+.then(() => console.log("AVISAI pronto para instalar 📱"))
+.catch(err => console.log("Erro SW", err));
+
+}

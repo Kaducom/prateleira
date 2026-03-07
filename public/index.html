@@ -1,76 +1,140 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>AVISAI</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="style.css?v=3">
+<meta charset="UTF-8">
+<title>AVISAI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2c7be5">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
+
 <body>
 
-  <h2>Cadastrar Item</h2>
-  <button onclick="toggleDark()">🌙 Alternar Modo</button>
+<header class="topo">
 
-<form id="formItem" enctype="multipart/form-data">
-  <input type="text" id="nome" placeholder="Nome do produto" required />
-  <input type="date" id="validade" required />
-  <input type="number" id="dias" placeholder="Dias antes de remover" required />
-  <input type="file" id="imagem" accept="image/*" />
-
-  <button type="submit">Salvar</button>
-</form>
-
-<h2>Itens cadastrados</h2>
-<h2 id="contador"></h2>
-<div id="painelAlertas"></div>
-<div id="notificacao"></div>
-<div>
-  <button onclick="definirFiltro('todos')">Todos</button>
-  <button onclick="definirFiltro('vencido')">Vencidos</button>
-  <button onclick="definirFiltro('alerta')">Alerta</button>
-  <button onclick="definirFiltro('normal')">Normal</button>
+<div class="logo-area">
+<h1>AVISAI</h1>
 </div>
+
+</header>
+
+
+<!-- DASHBOARD -->
+<section class="dashboard">
+
+<div class="dash-card total">
+<span id="totalItens">0</span>
+<p>Total</p>
+</div>
+
+<div class="dash-card vencidos">
+<span id="totalVencidos">0</span>
+<p>Vencidos</p>
+</div>
+
+<div class="dash-card alerta">
+<span id="totalAlertas">0</span>
+<p>Alertas</p>
+</div>
+
+<div class="dash-card normal">
+<span id="totalNormal">0</span>
+<p>Normais</p>
+</div>
+
+</section>
+
+
+<!-- AVISOS IMPORTANTES -->
+<section class="avisos">
+
+<h2>⚠ Avisos Importantes</h2>
+
+<div id="painelAlertas"></div>
+
+
+</section>
+
+
+
+<!-- FILTROS -->
+<section class="filtros">
+
+<button onclick="definirFiltro('todos')">Todos</button>
+<button onclick="definirFiltro('vencido')">Vencidos</button>
+<button onclick="definirFiltro('alerta')">Alerta</button>
+<button onclick="definirFiltro('normal')">Normal</button>
+
+</section>
+
+<input
+type="text"
+id="buscarProduto"
+placeholder="🔎 Buscar produto..."
+class="campo-busca"
+/>
+
+<!-- LISTA PRODUTOS -->
+<section class="produtos">
+
+<h2>Todos os Produtos</h2>
+
 <div id="listaItens" class="container"></div>
+
+</section>
+
 
 <!-- BOTÃO FLUTUANTE -->
 <button id="btnAdd" class="fab">+</button>
 
-<!-- MODAL -->
+
+<!-- MODAL PRODUTO -->
 <div id="modal" class="modal">
-  <form id="formProduto" class="modal-content">
 
-    <h2>Novo Produto</h2>
+<form id="formProduto" class="modal-content">
 
-    <input type="text" id="modalNome" placeholder="Nome do produto">
+<h2 id="modalTitulo">Novo Produto</h2>
 
-    <input type="date" id="modalValidade">
+<input type="text" id="modalNome" placeholder="Nome do produto">
 
-    <input type="number" id="modalDias" placeholder="Dias antes de remover">
+<input type="date" id="modalValidade">
 
-    <label>
-      <input type="checkbox" id="preVencimento">
-      Possui pré-vencimento
-    </label>
+<input type="number" id="modalDias" placeholder="Dias antes de remover">
 
-    <div id="campoPre" style="display:none;">
-      <input type="date" id="dataPre">
-    </div>
+<label class="check">
+<input type="checkbox" id="preVencimento">
+Possui pré-vencimento
+</label>
 
-    <input type="file" id="modalFoto">
-
-    <div class="modal-botoes">
-      <button type="button" onclick="fecharModal()">Cancelar</button>
-      <button type="submit">Salvar</button>
-    </div>
-
-  </form>
+<div id="campoPre" style="display:none;">
+<input type="date" id="dataPre">
 </div>
-<script src="/script.js" defer></script>
+
+<input type="file" id="modalFoto">
+
+<div class="modal-botoes">
+
+<button type="button" onclick="fecharModal()">Cancelar</button>
+
+<button type="submit">Salvar</button>
+
+</div>
+
+</form>
+
+</div>
+
+
 <footer class="rodape">
 
 <button onclick="toggleDark()" class="btn-tema">
-🌙 Alternar tema
+🌙 Tema
 </button>
 
 </footer>
+<div id="notificacao"></div>
+<script src="/script.js" defer></script>
+
 </body>
 </html>
