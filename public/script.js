@@ -458,8 +458,7 @@ let deferredPrompt;
 
 const btnInstalar = document.getElementById("btnInstalar");
 
-window.addEventListener("beforeinstallprompt", (e) => {
-  
+window.addEventListener("beforeinstallprompt", (e) => {    
   console.log("Evento de instalação capturado 📲");
 
   e.preventDefault();

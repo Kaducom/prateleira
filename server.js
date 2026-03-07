@@ -34,7 +34,7 @@ app.get("/", (req, res) => {
 
 console.log("URI:", process.env.MONGO_URI);
 app.get("/", (req, res) => {
-  res.send("Servidor vivo e conectado ao Mongo 🚀");
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
 // 📦 Criar item
